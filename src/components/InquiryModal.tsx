@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { Phone, ExternalLink, X, Info } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Phone, Mail, User, ExternalLink, X, Info, Copy, Check } from 'lucide-react';
 import { SENS_I_CONTACT } from '../config/contact';
 
 interface InquiryModalProps {
@@ -8,6 +8,8 @@ interface InquiryModalProps {
 }
 
 export function InquiryModal({ open, onClose }: InquiryModalProps) {
+  const [copiedField, setCopiedField] = useState<'phone' | 'email' | null>(null);
+
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -19,9 +21,23 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
 
   if (!open) return null;
 
+  const hasName = SENS_I_CONTACT.contactName.trim().length > 0;
   const hasPhone = SENS_I_CONTACT.phone.trim().length > 0;
+  const hasEmail = SENS_I_CONTACT.email.trim().length > 0;
   const hasUrl = SENS_I_CONTACT.inquiryUrl.trim().length > 0;
-  const hasContact = hasPhone || hasUrl;
+  const hasContact = hasPhone || hasEmail || hasUrl;
+
+  const handleCopy = async (field: 'phone' | 'email', value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      window.setTimeout(() => {
+        setCopiedField((prev) => (prev === field ? null : prev));
+      }, 1800);
+    } catch {
+      // Clipboard API unavailable; direct tel/mailto links remain clickable
+    }
+  };
 
   return (
     <div
@@ -68,18 +84,74 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
             </div>
           ) : (
             <div className="space-y-3">
-              {hasPhone && (
-                <a
-                  href={`tel:${SENS_I_CONTACT.phone}`}
-                  className="flex min-h-[48px] items-center justify-between rounded-lg border border-slate-600 bg-[#111827] px-4 py-3 text-sm font-medium text-white transition-colors hover:border-[#06B6D4]"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 text-[#06B6D4]" />
-                    전화 상담
+              {hasName && (
+                <div className="flex min-h-[48px] items-center justify-between rounded-lg border border-slate-700 bg-[#111827] px-4 py-3 text-sm">
+                  <span className="flex items-center gap-2.5 text-[#CBD5E1]">
+                    <User className="h-4 w-4 text-[#06B6D4]" />
+                    담당자
                   </span>
-                  <span className="font-mono text-[#06B6D4]">{SENS_I_CONTACT.phone}</span>
-                </a>
+                  <span className="font-semibold text-white">{SENS_I_CONTACT.contactName}</span>
+                </div>
               )}
+
+              {hasPhone && (
+                <div className="flex min-h-[48px] items-center justify-between gap-2 rounded-lg border border-slate-600 bg-[#111827] px-4 py-2.5 text-sm">
+                  <a
+                    href={`tel:${SENS_I_CONTACT.phone}`}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2 text-white transition-colors hover:text-[#06B6D4]"
+                  >
+                    <span className="flex shrink-0 items-center gap-2.5 text-[#CBD5E1]">
+                      <Phone className="h-4 w-4 text-[#06B6D4]" />
+                      연락처
+                    </span>
+                    <span className="truncate font-mono font-semibold text-[#06B6D4] tabular-nums">
+                      {SENS_I_CONTACT.phone}
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('phone', SENS_I_CONTACT.phone)}
+                    aria-label="전화번호 복사"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-700 text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
+                  >
+                    {copiedField === 'phone' ? (
+                      <Check className="h-4 w-4 text-[#06B6D4]" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {hasEmail && (
+                <div className="flex min-h-[48px] items-center justify-between gap-2 rounded-lg border border-slate-600 bg-[#111827] px-4 py-2.5 text-sm">
+                  <a
+                    href={`mailto:${SENS_I_CONTACT.email}`}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2 text-white transition-colors hover:text-[#06B6D4]"
+                  >
+                    <span className="flex shrink-0 items-center gap-2.5 text-[#CBD5E1]">
+                      <Mail className="h-4 w-4 text-[#06B6D4]" />
+                      이메일
+                    </span>
+                    <span className="truncate font-mono text-xs font-medium text-[#06B6D4] sm:text-sm">
+                      {SENS_I_CONTACT.email}
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('email', SENS_I_CONTACT.email)}
+                    aria-label="이메일 복사"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-700 text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
+                  >
+                    {copiedField === 'email' ? (
+                      <Check className="h-4 w-4 text-[#06B6D4]" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              )}
+
               {hasUrl && (
                 <a
                   href={SENS_I_CONTACT.inquiryUrl}
