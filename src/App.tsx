@@ -6,6 +6,8 @@ import { CandidateCard } from './components/CandidateCard';
 import { ComparisonSection } from './components/ComparisonSection';
 import { InquiryModal } from './components/InquiryModal';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
+import { BeforeAfterShowcase } from './components/BeforeAfterShowcase';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { findSensorCandidates } from './utils/sensorMatcher';
 import type {
   CatalogProductRecord,
@@ -218,6 +220,9 @@ export default function App() {
           </p>
         </section>
 
+        {/* Before / After Interactive Comparison */}
+        <BeforeAfterShowcase onConsult={() => setInquiryOpen(true)} />
+
         {/* Product Categories (Mobile 2x2 / Desktop 4-col) */}
         <CategorySelector selected={query.category} onSelect={handleSelectCategory} />
 
@@ -363,9 +368,10 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Modals */}
+      {/* Modals & Floating Audio Control */}
       <InquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
       <PdfPreviewModal product={activePdfProduct} onClose={() => setActivePdfProduct(null)} />
+      <BackgroundMusicPlayer />
     </div>
   );
 }
