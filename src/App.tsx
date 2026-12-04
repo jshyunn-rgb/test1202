@@ -8,6 +8,7 @@ import { InquiryModal } from './components/InquiryModal';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { BeforeAfterShowcase } from './components/BeforeAfterShowcase';
 import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
+import { SENS_I_CONTACT } from './config/contact';
 import { findSensorCandidates } from './utils/sensorMatcher';
 import type {
   CatalogProductRecord,
@@ -187,14 +188,15 @@ export default function App() {
             </a>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setInquiryOpen(true)}
+          <a
+            href={SENS_I_CONTACT.inquiryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0891B2] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#06B6D4] sm:px-4 sm:text-sm"
           >
             <MessageSquareText className="h-4 w-4 shrink-0" />
             <span>기술 상담 및 견적 문의</span>
-          </button>
+          </a>
         </div>
       </header>
 
@@ -309,14 +311,15 @@ export default function App() {
                     조건이 포함되었을 수 있습니다.
                   </p>
                   <div className="mt-5 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setInquiryOpen(true)}
+                    <a
+                      href={SENS_I_CONTACT.inquiryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0891B2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#06B6D4]"
                     >
                       <MessageSquareText className="h-4 w-4" />
                       <span>기술 상담 및 견적 문의</span>
-                    </button>
+                    </a>
                   </div>
                 </div>
               ) : (
@@ -360,6 +363,16 @@ export default function App() {
           </div>
           <p className="leading-relaxed text-slate-400">
             추천 결과는 등록된 카탈로그를 기준으로 한 후보이며 실제 적용 전 기술 검토가 필요합니다.
+          </p>
+          <p className="text-xs text-[#CBD5E1]">
+            문의 담당: {SENS_I_CONTACT.contactName} ·{' '}
+            <a href={`tel:${SENS_I_CONTACT.phone}`} className="font-mono hover:text-[#06B6D4]">
+              {SENS_I_CONTACT.phone}
+            </a>{' '}
+            ·{' '}
+            <a href={`mailto:${SENS_I_CONTACT.email}`} className="font-mono hover:text-[#06B6D4]">
+              {SENS_I_CONTACT.email}
+            </a>
           </p>
           <p className="text-[11px] text-slate-500">
             제조사 표기(Sensys)와 운영 브랜드(SENS I)는 구분됩니다. 공개 배포 전 카탈로그 사진 및
